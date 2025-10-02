@@ -7,9 +7,7 @@ class StringCalculator
       numbers = string.split(/,|\n/).map(&:strip).reject(&:empty?).map(&:to_i)
     end
 
-    negatives = numbers.select { |n| n < 0 }
-    raise "negatives not allowed: #{negatives.join(', ')}" if negatives.any?
-
+    handle_negative_numbers(numbers)
     numbers.reduce(0, :+)
   end
 
@@ -19,5 +17,10 @@ class StringCalculator
     delimiter, numbers_str = string[2..].split("\n", 2)
     delimiters = [Regexp.escape(delimiter), ",", "\n"]
     [delimiters, numbers_str]
+  end
+
+  def self.handle_negative_numbers(numbers)
+    negatives = numbers.select { |n| n < 0 }
+    raise "negatives not allowed: #{negatives.join(', ')}" if negatives.any?
   end
 end
