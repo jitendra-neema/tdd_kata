@@ -86,4 +86,38 @@ describe StringCalculator do
       end
     end
   end
+
+  context "when input contains negative numbers" do
+    it "raises an error for a single negative number with default delimiters" do
+      expect { string_calculator("-5,2") }.to raise_error("negatives not allowed: -5")
+    end
+
+    it "raises an error for a single negative number with new line delimiter" do
+      expect { string_calculator("1\n-2") }.to raise_error("negatives not allowed: -2")
+    end
+
+    it "raises an error for multiple negative numbers with default delimiters" do
+      expect { string_calculator("1,-2,-3,4") }.to raise_error("negatives not allowed: -2, -3")
+    end
+
+    it "raises an error for multiple negative numbers with custom delimiter" do
+      expect { string_calculator("//|\n-1|2|-3|4") }.to raise_error("negatives not allowed: -1, -3")
+    end
+
+    it "raises an error for negative numbers mixed with spaces and new lines" do
+      expect { string_calculator("//$\n 1 $ -2 \n -3 $ 4 ") }.to raise_error("negatives not allowed: -2, -3")
+    end
+
+    it "raises an error for all negatives, even if surrounded by whitespace" do
+      expect { string_calculator("  -1 , 2 , -3 ") }.to raise_error("negatives not allowed: -1, -3")
+    end
+
+    it "does not raise an error when there are no negative numbers" do
+      expect { string_calculator("1,2,3") }.not_to raise_error
+    end
+
+    it "does not raise an error for an empty string" do
+      expect { string_calculator("") }.not_to raise_error
+    end
+  end
 end
