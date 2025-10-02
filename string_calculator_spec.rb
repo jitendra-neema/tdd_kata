@@ -120,4 +120,84 @@ describe StringCalculator do
       expect { string_calculator("") }.not_to raise_error
     end
   end
+
+  describe "private methods" do
+    describe ".extract_delimiters_and_numbers" do
+      it "extracts a single-character delimiter and numbers string" do
+        delimiters, numbers_str = StringCalculator.send(:extract_delimiters_and_numbers, "//;\n1;2;3")
+        expect(delimiters).to include(Regexp.escape(";"), ",", "\n")
+        expect(numbers_str).to eq("1;2;3")
+      end
+
+      it "extracts a custom delimiter with spaces" do
+        delimiters, numbers_str = StringCalculator.send(:extract_delimiters_and_numbers, "//|\n 1 | 2 | 3 ")
+        expect(delimiters).to include(Regexp.escape("|"), ",", "\n")
+        expect(numbers_str).to eq(" 1 | 2 | 3 ")
+      end
+
+      it "extracts delimiter and handles empty numbers string" do
+        delimiters, numbers_str = StringCalculator.send(:extract_delimiters_and_numbers, "//$\n")
+        expect(delimiters).to include(Regexp.escape("$"), ",", "\n")
+        expect(numbers_str).to eq("")
+      end
+
+      it "extracts delimiter and numbers string with new lines" do
+        delimiters, numbers_str = StringCalculator.send(:extract_delimiters_and_numbers, "//:\n1:2\n3")
+        expect(delimiters).to include(Regexp.escape(":"), ",", "\n")
+        expect(numbers_str).to eq("1:2\n3")
+      end
+    end
+
+    describe ".handle_negative_numbers" do
+      it "raises error for one negative number" do
+        expect { StringCalculator.send(:handle_negative_numbers, [1, -2, 3]) }
+          .to raise_error("negatives not allowed: -2")
+      end
+
+      it "raises error for multiple negative numbers" do
+        expect { StringCalculator.send(:handle_negative_numbers, [-1, -2, 3]) }
+          .to raise_error("negatives not allowed: -1, -2")
+      end
+
+      it "does not raise error for no negative numbers" do
+        expect { StringCalculator.send(:handle_negative_numbers, [1, 2, 3]) }
+          .not_to raise_error
+      end
+
+      it "does not raise error for empty array" do
+        expect { StringCalculator.send(:handle_negative_numbers, []) }
+          .not_to raise_error
+      end
+    end
+  end
+
+  describe ".add edge cases" do
+    it "returns 0 for input with only delimiters and whitespace" do
+      expect(string_calculator(" , \n , ")).to eq(0)
+    end
+
+    it "returns 0 for custom delimiter input with only delimiters and whitespace" do
+      expect(string_calculator("//;\n ; ; ")).to eq(0)
+    end
+
+    it "handles input with multiple consecutive delimiters" do
+      expect(string_calculator("1,,2\n\n3")).to eq(6)
+    end
+
+    it "handles input with custom delimiter and consecutive delimiters" do
+      expect(string_calculator("//|\n1||2|3")).to eq(6)
+    end
+
+    it "handles input with only whitespace" do
+      expect(string_calculator("   ")).to eq(0)
+    end
+
+    it "handles input with numbers surrounded by multiple spaces" do
+      expect(string_calculator("  1  ,   2   ,  3  ")).to eq(6)
+    end
+
+    it "handles input with custom delimiter and numbers surrounded by spaces" do
+      expect(string_calculator("//$\n  1  $   2   $  3  ")).to eq(6)
+    end
+  end
 end
