@@ -19,5 +19,21 @@ describe StringCalculator do
     it "returns the sum for two numbers" do
       expect(string_calculator("3,4")).to eq(7)
     end
+
+    it "returns the sum for multiple numbers" do
+      expect(string_calculator("1,2,3,4,5")).to eq(15)
+    end
+
+    it "handles spaces around numbers" do
+      expect(string_calculator(" 1 , 2 , 3 ")).to eq(6)
+    end
+
+    it "handles an unknown amount of numbers" do
+      [1, 2, 5, 14, 41, 70, 100, 250].each do |count|
+        numbers = (1..count).to_a
+        input = numbers.join(',')
+        expect(string_calculator(input)).to eq(numbers.sum)
+      end
+    end
   end
 end
